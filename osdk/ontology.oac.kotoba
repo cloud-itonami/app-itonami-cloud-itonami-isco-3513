@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-3513
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.communitynetworkoperations.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-3513")
+  (:iri-base "https://itonami.cloud/ns/community-network-operations#")
+
+  (class :community-network-operations/NetworkNode
+    (:extends [:kotoba/Resource])
+    (:implements [:community-network-operations/DomainGovernedArtifact])
+    (:primary-key :community-network-operations/nodeId)
+    (:required [:community-network-operations/nodeId :community-network-operations/hostname :community-network-operations/ipAddress :community-network-operations/nodeType :community-network-operations/isReachable :community-network-operations/lastSeen :community-network-operations/bandwidthMbps :community-network-operations/operationId])
+    (:invariant "Before any link removal is eligible for approval, the governor recomputes reachability over the remaining topology (pure BFS over REGISTERED")
+    (:meaning "Hard invariant enforced by the NetworkSystemsGovernor before any link removal is eligible for approval."))
+
+  (class :community-network-operations/NetworkLink
+    (:extends [:kotoba/Resource])
+    (:implements [:community-network-operations/DomainGovernedArtifact])
+    (:primary-key :community-network-operations/linkId)
+    (:required [:community-network-operations/linkId :community-network-operations/sourceNodeId :community-network-operations/targetNodeId :community-network-operations/linkStatus :community-network-operations/isPlanned :community-network-operations/linkCapacityMbps :community-network-operations/lastModified :community-network-operations/nodeId])
+    (:invariant "ISCO-08 3513 is classified as Wave 0 (pure-cognitive work: planning/monitoring/triage), the LLM-first wave, with no robotics gate required.")
+    (:meaning "ADR-2607121000 classification gate determining whether an ISCO occupation is eligible for LLM-first automation."))
+
+  (class :community-network-operations/NetworkOperation
+    (:extends [:kotoba/Resource])
+    (:implements [:community-network-operations/DomainGovernedArtifact])
+    (:primary-key :community-network-operations/operationId)
+    (:required [:community-network-operations/operationId :community-network-operations/operationType :community-network-operations/requestedBy :community-network-operations/requestedAt :community-network-operations/governanceDecision :community-network-operations/connectivityPreserved :community-network-operations/riskScore])
+    (:invariant "Every NetworkOperation must traverse the full pipeline (intake → advise → govern → decide → commit/hold) with a human-approval interrupt bef")
+    (:meaning "Langgraph StateGraph orchestrating the intake-to-commit lifecycle for network operations."))
+
+  (class :community-network-operations/GovernancePhase
+    (:extends [:kotoba/Resource])
+    (:implements [:community-network-operations/DomainGovernedArtifact])
+    (:primary-key :community-network-operations/phaseId)
+    (:required [:community-network-operations/phaseId :community-network-operations/phaseName :community-network-operations/startedAt :community-network-operations/completedAt :community-network-operations/isHumanApprovalRequired :community-network-operations/phaseOutcome :community-network-operations/operationId])
+    (:invariant "AuditLedgerEntry records are append-only and hash-verified; no existing entry may be modified or deleted after creation.")
+    (:meaning "Tamper-evident append-only constraint on the audit ledger."))
+
+  (class :community-network-operations/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:community-network-operations/DomainGovernedArtifact])
+    (:primary-key :community-network-operations/entryId)
+    (:required [:community-network-operations/entryId :community-network-operations/actorIdentity :community-network-operations/actionTimestamp :community-network-operations/actionType :community-network-operations/relatedOperationId :community-network-operations/evidenceHash :community-network-operations/phaseId])
+    (:invariant "The ICT-operations cluster is complete only when all three ISCO codes are represented: 2521 (database), 2522 (sysadmin), and 3513 (network s")
+    (:meaning "Taxonomy completeness check for the ICT-operations cluster."))
+
+  (class :community-network-operations/PhysicsSimulationRun
+    (:extends [:kotoba/Resource])
+    (:implements [:community-network-operations/DomainGovernedArtifact])
+    (:primary-key :community-network-operations/simulationId)
+    (:required [:community-network-operations/simulationId :community-network-operations/scenarioIndex :community-network-operations/isRefusal :community-network-operations/reachabilityScore :community-network-operations/simulatedAt :community-network-operations/totalAssertions :community-network-operations/operationId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A simulated execution of the network topology under a proposed operation, used to validate connectivity preservation before real-world application."))
+
+  (relation :community-network-operations/nodeHasLinks
+    (:from :community-network-operations/NetworkNode)
+    (:to :community-network-operations/NetworkLink)
+    (:foreign-key :community-network-operations/nodeId))
+
+  (relation :community-network-operations/operationAffectsNode
+    (:from :community-network-operations/NetworkOperation)
+    (:to :community-network-operations/NetworkNode)
+    (:foreign-key :community-network-operations/operationId))
+
+  (relation :community-network-operations/operationTraversesPhase
+    (:from :community-network-operations/NetworkOperation)
+    (:to :community-network-operations/GovernancePhase)
+    (:foreign-key :community-network-operations/operationId))
+
+  (relation :community-network-operations/phaseProducesLedgerEntry
+    (:from :community-network-operations/GovernancePhase)
+    (:to :community-network-operations/AuditLedgerEntry)
+    (:foreign-key :community-network-operations/phaseId))
+
+  (relation :community-network-operations/operationValidatedBySimulation
+    (:from :community-network-operations/NetworkOperation)
+    (:to :community-network-operations/PhysicsSimulationRun)
+    (:foreign-key :community-network-operations/operationId))
+
+  (action :community-network-operations/register-network-node
+    (:target :community-network-operations/NetworkNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Add a new node to the registered topology with initial reachability probe and bandwidth classification."))
+
+  (action :community-network-operations/propose-link-change
+    (:target :community-network-operations/NetworkOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new operation to add, remove, or reroute a network link, triggering the governance pipeline."))
+
+  (action :community-network-operations/govern-operation-decision
+    (:target :community-network-operations/NetworkOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Apply the governor's decision (approve, hold, or refuse) after connectivity-preservation BFS validation."))
+
+  (action :community-network-operations/commit-approved-operation
+    (:target :community-network-operations/NetworkOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Apply an approved operation to the live topology and record the commit in the audit ledger."))
+
+  (action :community-network-operations/run-physics-simulation
+    (:target :community-network-operations/PhysicsSimulationRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute a simulated topology run to validate connectivity preservation before real-world link changes."))
+
+  (action :community-network-operations/append-audit-entry
+    (:target :community-network-operations/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record an immutable, hash-verified entry in the append-only audit ledger for any state transition."))
+
+)
