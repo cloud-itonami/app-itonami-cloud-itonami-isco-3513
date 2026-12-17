@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-isco-3513" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isco-351-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.communitynetworkoperations" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.isco3513" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIsco3513" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Community Network Operations" as const;
-export const ONTOLOGY_SUMMARY = "ISCO-08 3513 ontology for governed network topology management with connectivity-preservation invariants, covering nodes, links, operations, phases, and the advisory-to-governance decision pipeline." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/community-network-operations-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISCO-3513 Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISCO-3513: cloud-itonami-isco-3513" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.ShokugyoGyoseiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "isco3513ToRepositoryAnchor",
+    "fromObject": "Isco3513SchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "isco3513ToCanonicalParent",
+    "fromObject": "Isco3513SchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 7 as const;
+export const SDK_PACKAGE_NAME = "@itonami/isco-3513-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,37 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "NetworkNode": "nodeId",
-  "NetworkLink": "linkId",
-  "NetworkOperation": "operationId",
-  "GovernancePhase": "phaseId",
-  "AuditLedgerEntry": "entryId",
-  "PhysicsSimulationRun": "simulationId"
+  "Isco3513SchemeEntry": "schemeEntryId",
+  "Isco3513ConceptNode": "conceptNodeId",
+  "Isco3513CrosswalkEdge": "crosswalkEdgeId",
+  "Isco3513Receipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "register-network-node": {
-    "objectType": "NetworkNode",
-    "primaryKey": "nodeId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Isco3513SchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "propose-link-change": {
-    "objectType": "NetworkOperation",
-    "primaryKey": "operationId"
+  "register-concept-node": {
+    "objectType": "Isco3513ConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "govern-operation-decision": {
-    "objectType": "NetworkOperation",
-    "primaryKey": "operationId"
-  },
-  "commit-approved-operation": {
-    "objectType": "NetworkOperation",
-    "primaryKey": "operationId"
-  },
-  "run-physics-simulation": {
-    "objectType": "PhysicsSimulationRun",
-    "primaryKey": "simulationId"
-  },
-  "append-audit-entry": {
-    "objectType": "AuditLedgerEntry",
-    "primaryKey": "entryId"
+  "record-crosswalk-edge": {
+    "objectType": "Isco3513CrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
