@@ -8,14 +8,32 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace registerNetworkNode {
+export namespace registerConceptNode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bandwidthMbps: {
-      displayName: 'BandwidthMbps';
+    canonicalLabel: {
+      displayName: 'CanonicalLabel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
+    };
+    classificationCode: {
+      displayName: 'ClassificationCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    conceptNodeId: {
+      displayName: 'ConceptNodeId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,44 +59,32 @@ export namespace registerNetworkNode {
       nullable: false;
       type: 'string';
     };
-    hostname: {
-      displayName: 'Hostname';
+    hierarchyDepth: {
+      displayName: 'HierarchyDepth';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
-    ipAddress: {
-      displayName: 'IpAddress';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    isReachable: {
-      displayName: 'IsReachable';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    lastSeen: {
-      displayName: 'LastSeen';
+    parentConceptCode: {
+      displayName: 'ParentConceptCode';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
-    };
-    nodeId: {
-      displayName: 'NodeId';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
-    nodeType: {
-      displayName: 'NodeType';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    operationId: {
-      displayName: 'OperationId';
+    schemeEntryId: {
+      displayName: 'SchemeEntryId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -98,10 +104,16 @@ export namespace registerNetworkNode {
   };
 
   /**
-   * Add a new node to the registered topology with initial reachability probe and bandwidth classification.
+   * Deterministically register a ISCO-3513 concept node from the official codebook.
    */
   export interface Params {
-    readonly bandwidthMbps?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalLabel: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly classificationCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly conceptNodeId: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -111,19 +123,15 @@ export namespace registerNetworkNode {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hostname: ActionParam.PrimitiveType<'string'>;
+    readonly hierarchyDepth: ActionParam.PrimitiveType<'integer'>;
 
-    readonly ipAddress: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly isReachable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly parentConceptCode?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastSeen?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly nodeId: ActionParam.PrimitiveType<'string'>;
-
-    readonly nodeType: ActionParam.PrimitiveType<'string'>;
-
-    readonly operationId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly schemeEntryId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,70 +141,71 @@ export namespace registerNetworkNode {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Add a new node to the registered topology with initial reachability probe and bandwidth classification.
+     * Deterministically register a ISCO-3513 concept node from the official codebook.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: registerNetworkNode.Params,
+      args: registerConceptNode.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<registerNetworkNode.Params>,
+      args: ReadonlyArray<registerConceptNode.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Add a new node to the registered topology with initial reachability probe and bandwidth classification.
+ * Deterministically register a ISCO-3513 concept node from the official codebook.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [bandwidthMbps]
+ * @param {ActionParam.PrimitiveType<"string">} canonicalLabel
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} classificationCode
+ * @param {ActionParam.PrimitiveType<"string">} conceptNodeId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} hostname
- * @param {ActionParam.PrimitiveType<"string">} ipAddress
- * @param {ActionParam.PrimitiveType<"boolean">} [isReachable]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSeen]
- * @param {ActionParam.PrimitiveType<"string">} nodeId
- * @param {ActionParam.PrimitiveType<"string">} nodeType
- * @param {ActionParam.PrimitiveType<"string">} [operationId]
+ * @param {ActionParam.PrimitiveType<"integer">} hierarchyDepth
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [parentConceptCode]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [schemeEntryId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface registerNetworkNode extends ActionDefinition<registerNetworkNode.Signatures> {
+export interface registerConceptNode extends ActionDefinition<registerConceptNode.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'registerNetworkNode';
-    description: 'Add a new node to the registered topology with initial reachability probe and bandwidth classification.';
-    displayName: 'Register Network Node';
+    apiName: 'registerConceptNode';
+    description: 'Deterministically register a ISCO-3513 concept node from the official codebook.';
+    displayName: 'Register Concept Node';
     modifiedEntities: {
-      NetworkNode: {
+      Isco3513ConceptNode: {
         created: true;
         modified: false;
       };
     };
-    parameters: registerNetworkNode.ParamsDefinition;
-    rid: 'ri.action.register-network-node';
+    parameters: registerConceptNode.ParamsDefinition;
+    rid: 'ri.action.register-concept-node';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'register-network-node';
+    unsanitizedApiName: 'register-concept-node';
 
-    signatures: registerNetworkNode.Signatures;
+    signatures: registerConceptNode.Signatures;
   };
-  apiName: 'registerNetworkNode';
+  apiName: 'registerConceptNode';
   type: 'action';
-  unsanitizedApiName: 'register-network-node';
+  unsanitizedApiName: 'register-concept-node';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const registerNetworkNode: registerNetworkNode = {
-  apiName: 'registerNetworkNode',
+export const registerConceptNode: registerConceptNode = {
+  apiName: 'registerConceptNode',
   type: 'action',
-  unsanitizedApiName: 'register-network-node',
+  unsanitizedApiName: 'register-concept-node',
   osdkMetadata: $osdkMetadata,
 };

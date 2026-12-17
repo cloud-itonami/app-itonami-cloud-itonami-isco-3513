@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { NetworkOperation } from './NetworkOperation.js';
+import type { Isco3513SchemeEntry } from './Isco3513SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,27 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace PhysicsSimulationRun {
+export namespace Isco3513Receipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRefusal'
-    | 'operationId'
-    | 'reachabilityScore'
-    | 'scenarioIndex'
-    | 'simulatedAt'
-    | 'simulationId'
-    | 'totalAssertions'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly operations: $SingleLinkAccessor<NetworkOperation>;
+    readonly schemeEntry: $SingleLinkAccessor<Isco3513SchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,45 +70,39 @@ export namespace PhysicsSimulationRun {
     /**
      *   property status: active
      *
-     *   display name: 'IsRefusal'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isRefusal: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OperationId'
+     *   display name: 'ReceiptId'
      */
-    readonly operationId: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ReachabilityScore'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly reachabilityScore: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScenarioIndex'
+     *   display name: 'RootCid'
      */
-    readonly scenarioIndex: $PropType['integer'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SimulatedAt'
+     *   display name: 'SchemeEntryId'
      */
-    readonly simulatedAt: $PropType['timestamp'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SimulationId'
+     *   display name: 'StorageBackend'
      */
-    readonly simulationId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'TotalAssertions'
-     */
-    readonly totalAssertions: $PropType['integer'] | undefined;
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,38 +115,44 @@ export namespace PhysicsSimulationRun {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<PhysicsSimulationRun, PhysicsSimulationRun.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco3513Receipt, Isco3513Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof PhysicsSimulationRun.Props = keyof PhysicsSimulationRun.Props,
-  > = $Osdk.Instance<PhysicsSimulationRun, OPTIONS, K>;
+    K extends keyof Isco3513Receipt.Props = keyof Isco3513Receipt.Props,
+  > = $Osdk.Instance<Isco3513Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof PhysicsSimulationRun.Props = keyof PhysicsSimulationRun.Props,
+    K extends keyof Isco3513Receipt.Props = keyof Isco3513Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface PhysicsSimulationRun extends $ObjectTypeDefinition {
+export interface Isco3513Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'PhysicsSimulationRun';
-  primaryKeyApiName: 'simulationId';
+  apiName: 'Isco3513Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: PhysicsSimulationRun.ObjectSet;
-    props: PhysicsSimulationRun.Props;
-    linksType: PhysicsSimulationRun.Links;
-    strictProps: PhysicsSimulationRun.StrictProps;
-    requiredProps: 'simulationId';
-    apiName: 'PhysicsSimulationRun';
-    description: 'A simulated execution of the network topology under a proposed operation, used to validate connectivity preservation before real-world application.';
-    displayName: 'Physics Simulation Run';
+    objectSet: Isco3513Receipt.ObjectSet;
+    props: Isco3513Receipt.Props;
+    linksType: Isco3513Receipt.Links;
+    strictProps: Isco3513Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco3513Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-3513.';
+    displayName: 'ISCO-3513 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,18 +160,24 @@ export interface PhysicsSimulationRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      operations: $ObjectMetadata.Link<NetworkOperation, false>;
+      schemeEntry: $ObjectMetadata.Link<Isco3513SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'simulationId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,45 +205,39 @@ export interface PhysicsSimulationRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRefusal'
+       *   display name: 'OntologyVerificationState'
        */
-      isRefusal: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperationId'
+       *   display name: 'ReceiptId'
        */
-      operationId: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReachabilityScore'
+       *   display name: 'RepositoryAnchorId'
        */
-      reachabilityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScenarioIndex'
+       *   display name: 'RootCid'
        */
-      scenarioIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SimulatedAt'
+       *   display name: 'SchemeEntryId'
        */
-      simulatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SimulationId'
+       *   display name: 'StorageBackend'
        */
-      simulationId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TotalAssertions'
-       */
-      totalAssertions: $PropertyDef<'integer', 'nullable', 'single'>;
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -243,22 +250,28 @@ export interface PhysicsSimulationRun extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.PhysicsSimulationRun';
+    rid: 'ri.Isco3513Receipt';
     status: 'ACTIVE';
-    titleProperty: 'simulationId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const PhysicsSimulationRun = {
+export const Isco3513Receipt = {
   type: 'object',
-  apiName: 'PhysicsSimulationRun',
+  apiName: 'Isco3513Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'simulationId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.PhysicsSimulationRun',
+    rid: 'ri.Isco3513Receipt',
   },
-} satisfies PhysicsSimulationRun & { internalDoNotUseMetadata: { rid: string } } as PhysicsSimulationRun;
+} satisfies Isco3513Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco3513Receipt;
